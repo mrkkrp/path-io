@@ -9,10 +9,11 @@ import Control.Monad.IO.Class (MonadIO (..))
 import Data.Bifunctor
 import Data.List (sort)
 import Path
-import Path.IO
 import System.Environment
 import System.PosixCompat.Files
 import Test.Hspec
+
+import Path.IO
 
 main :: IO ()
 main = hspec . around withSandbox $ do
@@ -161,7 +162,7 @@ listDirRecurCyclicSpec =
 
 -- | Follows symbolic links.
 listDirRecurCyclic ::
-  (MonadIO m) =>
+  MonadIO m =>
   -- | Directory to list
   Path b Dir ->
   -- | Sub-directories and files

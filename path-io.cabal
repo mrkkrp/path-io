@@ -29,63 +29,50 @@ flag dev
   default: False
   manual: True
 
-library
-  exposed-modules: Path.IO
+common shared
   default-language: GHC2021
   build-depends:
     base >=4.15 && <5,
+    exceptions >=0.8 && <0.11,
+    path >=0.7.1 && <0.10,
+    unix-compat,
+
+  ghc-options: -Wall
+
+  if flag(dev)
+    ghc-options:
+      -Werror
+      -Wredundant-constraints
+      -Wpartial-fields
+      -Wunused-packages
+      -haddock
+      -Winvalid-haddock
+  else
+    ghc-options: -O2
+
+library
+  import: shared
+  exposed-modules: Path.IO
+  build-depends:
     containers,
     directory >=1.3.2.0 && <1.4,
     dlist >=0.8 && <2,
-    exceptions >=0.8 && <0.11,
     filepath >=1.2 && <1.6,
-    path >=0.7.1 && <0.10,
     temporary >=1.1 && <1.4,
     time >=1.4 && <1.16,
     transformers >=0.3 && <0.7,
-    unix-compat,
-
-  if flag(dev)
-    ghc-options:
-      -Wall
-      -Werror
-      -Wredundant-constraints
-      -Wpartial-fields
-      -Wunused-packages
-      -haddock
-      -Winvalid-haddock
-  else
-    ghc-options:
-      -O2
-      -Wall
 
 test-suite tests
+  import: shared
   type: exitcode-stdio-1.0
   main-is: Main.hs
   hs-source-dirs: tests
-  default-language: GHC2021
   build-depends:
-    base >=4.15 && <5,
-    exceptions >=0.8 && <0.11,
     hspec >=2 && <3,
-    path >=0.7.1 && <0.10,
     path-io,
-    unix-compat,
 
   if flag(dev)
-    ghc-options:
-      -Wall
-      -Werror
-      -Wredundant-constraints
-      -Wpartial-fields
-      -Wunused-packages
-      -Wno-unused-top-binds
-      -haddock
-      -Winvalid-haddock
-  else
-    ghc-options:
-      -O2
-      -Wall
+    ghc-options: -Wno-unused-top-binds
 
   if impl(ghc >=9.8)
     ghc-options: -Wno-x-partial
